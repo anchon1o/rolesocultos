@@ -78,3 +78,47 @@ $$;
 
 revoke all on ro_rooms, ro_seats from anon, authenticated;
 grant execute on function ro_create(text), ro_host_put(text,uuid,jsonb), ro_room_seats(text), ro_claim(text,int), ro_card(text,uuid) to anon, authenticated;
+
+-- ===== Versión 2: votos desde los móviles y vista de mesa =====
+alter table ro_seats add column if not exists vote jsonb;
+alter table ro_rooms add column if not exists pub text;
+
+create or replace function ro_vote(p_code text, p_token uuid, p_poll text, p_v text)
+returns void language sql security definer set search_path=public as $$
+  update ro_seats set vote = jsonb_build_object('poll', p_poll, 'v', p_v)
+   where code = upper(p_code) and token = p_token;
+$$;
+
+create or replace function ro_votes(p_code text, p_key uuid, p_poll text)
+returns table(seat int, v text) language plpgsql security definer set search_path=public as $$
+begin
+  if not exists(select 1 from ro_rooms where code = p_code and host_key = p_key) then raise exception 'not host'; end if;
+  return query select s.seat, s.vote->>'v' from ro_seats s where s.code = p_code and s.vote->>'poll' = p_poll;
+end $$;
+
+create or replace function ro_pub_put(p_code text, p_key uuid, p_html text)
+returns void language plpgsql security definer set search_path=public as $$
+begin
+  update ro_rooms set pub = p_html where code = p_code and host_key = p_key;
+end $$;
+
+create or replace function ro_pub(p_code text)
+returns text language sql security definer set search_path=public as $$
+  select pub from ro_rooms where code = upper(p_code);
+$$;
+
+grant execute on function ro_vote(text,uuid,text,text), ro_votes(text,uuid,text), ro_pub_put(text,uuid,text), ro_pub(text) to anon, authenticated;
+
+-- ===== Versión 3: liberar asientos =====
+create or replace function ro_release(p_code text, p_token uuid)
+returns void language sql security definer set search_path=public as $$
+  update ro_seats set claimed = false, token = null, vote = null
+   where code = upper(p_code) and token = p_token;
+$$;
+create or replace function ro_host_release(p_code text, p_key uuid, p_seat int)
+returns void language plpgsql security definer set search_path=public as $$
+begin
+  if not exists(select 1 from ro_rooms where code = p_code and host_key = p_key) then raise exception 'not host'; end if;
+  update ro_seats set claimed = false, token = null, vote = null where code = p_code and seat = p_seat;
+end $$;
+grant execute on function ro_release(text,uuid), ro_host_release(text,uuid,int) to anon, authenticated;

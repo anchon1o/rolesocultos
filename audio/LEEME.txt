@@ -1,0 +1,5 @@
+Carpeta das narracións gravadas (ver rolesocultos-guion-grabacion.pdf).
+audio/gl/  -> galego      audio/es/ -> castelán
+Nome de cada ficheiro: clave_p1.mp3, clave_p2.mp3 (principais), clave_r1.mp3 (repetición)...
+Exemplo: audio/gl/noite_cae_p1.mp3
+Se falta un ficheiro, a app le ese texto coa voz do dispositivo.
