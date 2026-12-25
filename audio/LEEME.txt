@@ -1,5 +1,10 @@
-Carpeta das narracións gravadas (ver rolesocultos-guion-grabacion.pdf).
+Carpeta das narracións do narrador literario.
 audio/gl/  -> galego      audio/es/ -> castelán
 Nome de cada ficheiro: clave_p1.mp3, clave_p2.mp3 (principais), clave_r1.mp3 (repetición)...
 Exemplo: audio/gl/noite_cae_p1.mp3
 Se falta un ficheiro, a app le ese texto coa voz do dispositivo.
+
+Voces sintéticas (decembro 2026), procesadas cun ton algo máis grave e lento, ecualización cálida e reverberación de sala de pedra:
+- Galego: Celtia, do Proxecto Nós (modelo VITS, licenza Apache 2.0; corpus Nos_Celtia-GL, CC BY 4.0).
+- Castelán: Laura, de Aholab-HiTZ, Universidade do País Vasco (modelo VITS, licenza Apache 2.0).
+Para substituílas por gravacións propias, grava co mesmo nome de ficheiro (ver rolesocultos-guion-grabacion.pdf) e sobrescribe.
